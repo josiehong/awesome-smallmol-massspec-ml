@@ -11,5 +11,6 @@
         - [conference/journal name year] [(optional) model name] First Author et al. [title]() [[code]]() 
     3. If there are no official codes but only unofficial implements, please note items by "😢 No official codes are available.". 
     ```
+* Older papers with low citations per year are moved to [ARCHIVE.md](ARCHIVE.md) once a year; see the [pruning policy](PRUNING.md). Datasets are never pruned.
 * Check your spelling and grammar.
 * Send a Pull Request.
