@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
-"""Look up citation counts for every paper in README.md and ARCHIVE.md and plot them.
+"""Look up citation counts for every paper in README.md and the archive, and plot them.
 
-Archived papers stay in the calculation: they count toward each section's median,
-so pruning does not keep raising the bar.
+Each paper is compared with on-topic papers from the same section and publication
+year in the target venues: the list's own papers plus the reference papers marked
+on-topic in pruning/screening.csv (pruning/reference.csv is built by
+scripts/build_reference.py). Papers before 2020 are kept, and papers younger than
+3 years are not judged. Older papers enter (or return) at 80% of that median, and
+leave when they are below 50% of it in two yearly reviews in a row; pruning/strikes.csv
+records the reviews in which each README paper was below. See PRUNING.md.
 
 Usage:
     python scripts/citation_report.py [--year 2026] [--out pruning] [--offline | --fill-missing] [--snapshot]
 
 Writes to the output directory:
-    citations.csv    every paper (README and ARCHIVE) with its citations, citations/year,
-                     section median, threshold and status
+    citations.csv    every paper (README and archive) with its citations, citations/year,
+                     same-year median, entry and exit bars and status
+    strikes.csv      README papers below the exit bar, with the review years they were below in
     candidates.csv   papers in README.md to discard under the rule (see PRUNING.md), with
                      `decision` set to `remove`; change it to `keep` to overrule, then run
                      scripts/archive_pruned.py
@@ -40,7 +46,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from readme_entries import parse_entries  # noqa: E402
+from readme_entries import parse_entries, load_archive  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.openalex.org/works"
@@ -160,28 +166,87 @@ def exemption(row, cfg):
     return ""
 
 
-def section_medians(rows):
-    """Median citations/year per section over every paper that has a count."""
+def field_medians(rows, ref_path, screening_path, cfg, year):
+    """{(section, year): (median citations, number of papers)} over on-topic papers in the target venues.
+
+    The pool is the list's own papers (README and archive) whose venue is a target venue,
+    plus the reference papers marked on-topic in screening.csv, each under the section the
+    screening assigned. Also returns the reference papers that have not been screened yet.
+    """
     import statistics
-    by_sec = {}
+    with open(ref_path, newline="") as f:
+        ref = list(csv.DictReader(f))
+    with open(screening_path, newline="") as f:
+        screened = {r["openalex_id"]: r for r in csv.DictReader(f)}
+    cites = {r["openalex_id"]: int(r["citations"]) for r in ref}
+    listed = {r["openalex_id"].split("/")[-1] for r in rows if r["openalex_id"]}
+    start, prefixes = cfg["reference"]["start_year"], tuple(cfg["reference"]["venue_abbreviations"])
+    groups, seen = {}, set()
     for r in rows:
-        if r["cites_per_year"] is not None:
-            by_sec.setdefault(r["section"], []).append(r["cites_per_year"])
-    return {sec: round(statistics.median(v), 2) for sec, v in by_sec.items()}
+        oid = r["openalex_id"].split("/")[-1]
+        if r["citations"] is None or r["year"] < start or not r["venue"].startswith(prefixes) or oid in seen:
+            continue
+        seen.add(oid)
+        groups.setdefault((r["section"], r["year"]), []).append(r["citations"])
+    for oid, s in screened.items():
+        if s["on_topic"] == "yes" and oid not in listed and oid in cites and oid not in seen:
+            seen.add(oid)
+            groups.setdefault((s["section"], int(s["year"])), []).append(cites[oid])
+    unscreened = {r["openalex_id"]: r for r in ref
+                  if r["openalex_id"] not in screened and r["openalex_id"] not in listed and int(r["year"]) < year}
+    return {k: (statistics.median(v), len(v)) for k, v in groups.items()}, list(unscreened.values())
 
 
 def classify(row, cfg, year):
-    if row["source"] == "ARCHIVE":
-        return "discard"
+    """Status of a paper under the rule (see PRUNING.md).
+
+    Archived papers stay `discard` (or `no code`) here; the report notes the ones that
+    now clear the entry bar. A README paper below the exit bar gets a `strike`, and is
+    discarded when it was also below in the previous yearly review.
+    """
+    archived = row["source"] == "ARCHIVE"
+    if archived and row.get("reason", "").lower().startswith("no public code"):
+        return "no code"
     if row["citations"] is None:
-        return "lookup error" if row["match"] == "error" else "not found"
-    if year - row["year"] < cfg["min_age_years"]:
+        return "discard" if archived else ("lookup error" if row["match"] == "error" else "not found")
+    if row["year"] < cfg["reference"]["start_year"]:
+        return "before"
+    if year - row["year"] < cfg["grace_years"]:
         return "too new"
     if exemption(row, cfg):
         return "exempt"
-    if row["cites_per_year"] < row["threshold"]:
+    if archived:
         return "discard"
+    if row["exit_bar"] is not None and row["citations"] < row["exit_bar"]:
+        earlier = range(year - cfg["exit_reviews"] + 1, year)
+        return "discard" if all(y in row["strike_years"] for y in earlier) else "strike"
     return "keep"
+
+
+def read_strikes(path):
+    """{title: set of review years in which the paper was below the exit bar}."""
+    if not path.exists():
+        return {}
+    with open(path, newline="") as f:
+        return {r["title"]: {int(y) for y in r["below_exit_bar_in"].split(";") if y}
+                for r in csv.DictReader(f)}
+
+
+def write_strikes(path, rows, year):
+    """Record this review: add the year for README papers below the exit bar, remove it otherwise."""
+    out = []
+    for r in rows:
+        if r["source"] != "README":
+            continue
+        years = set(r["strike_years"])
+        (years.add if r["status"] in ("strike", "discard") else years.discard)(year)
+        if years:
+            out.append({"title": r["title"], "year": r["year"], "section": r["section"],
+                        "below_exit_bar_in": ";".join(str(y) for y in sorted(years))})
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["title", "year", "section", "below_exit_bar_in"])
+        w.writeheader()
+        w.writerows(out)
 
 
 # ---------------------------------------------------------------- plots
@@ -189,16 +254,22 @@ def classify(row, cfg, year):
 # Colors from the dataviz reference palette (light mode).
 INK, INK2, GRID = "#191919", "#666666", "#e5e5e5"
 COLORS = {
-    "discard": "#f2a600",    # yellow: reviewed, below threshold (archived or to be archived)
-    "keep": "#257de0",       # blue: reviewed, at or above threshold
-    "exempt": "#00b894",     # aqua: dataset, never pruned
+    "discard": "#f2a600",    # yellow: reviewed, archived (or to be archived) on citations
+    "strike": "#e5484d",     # red: in the README, below the exit bar in this review only
+    "keep": "#257de0",       # blue: reviewed, kept
+    "no code": "#6a4ce2",    # violet: passes on citations, archived because no public code was found
+    "before": "#0f4a96",     # dark blue: published before the reference period, always kept
+    "exempt": "#00b894",     # aqua: dataset, always kept
     "too new": "#b8b8b8",    # gray: not reviewed yet
 }
 LABELS = {
-    "discard": "Reviewed and discarded",
-    "keep": "Reviewed and kept",
-    "exempt": "Dataset (never pruned)",
-    "too new": "Too new to review",
+    "discard": "Discarded",
+    "strike": "Warned once",
+    "keep": "Kept",
+    "no code": "No public code",
+    "before": "Before 2020 (always kept)",
+    "exempt": "Dataset (always kept)",
+    "too new": "Under 3 years",
 }
 
 
@@ -214,14 +285,13 @@ def style_axes(ax):
     ax.set_axisbelow(True)
 
 
-def legend(ax, statuses, line_label="Threshold"):
+def legend(ax, statuses):
     from matplotlib.lines import Line2D
     handles = [Line2D([], [], marker="o", linestyle="", markersize=8,
                       markerfacecolor=COLORS[s], markeredgecolor="white", label=LABELS[s])
                for s in COLORS if s in statuses]
-    handles.append(Line2D([], [], color=INK, linewidth=1.5, linestyle="--", label=line_label))
-    ax.figure.legend(handles=handles, loc="lower center", ncol=3,
-                     frameon=False, fontsize=16, labelcolor=INK)
+    ax.figure.legend(handles=handles, loc="outside lower center", ncol=3, frameon=False,
+                     fontsize=16, labelcolor=INK, columnspacing=1.2, handletextpad=0.3)
 
 
 def plot(rows, cfg, year, fig_dir):
@@ -235,29 +305,23 @@ def plot(rows, cfg, year, fig_dir):
     floor = 0.1  # log axis cannot show 0 citations/year
 
     # Overview: one row per section, one dot per paper.
-    fig, ax = plt.subplots(figsize=(12, 0.95 * len(sections) + 2.5))
+    fig, ax = plt.subplots(figsize=(10.5, 0.7 * len(sections) + 2.2), layout="constrained")
     for i, sec in enumerate(sections):
         y = len(sections) - 1 - i
         sec_rows = [r for r in rows if r["section"] == sec]
         for j, r in enumerate(sec_rows):
-            jitter = ((j * 37) % 11 - 5) / 30  # deterministic spread so dots don't stack
+            jitter = ((j * 37) % 11 - 5) / 22  # deterministic spread so dots don't stack
             ax.scatter(max(r["cites_per_year"], floor), y + jitter, s=48,
                        color=COLORS[r["status"]], edgecolor="white", linewidth=1.5, zorder=3)
-        t = sec_rows[0]["threshold"]
-        ax.plot([t, t], [y - 0.35, y + 0.35], color=INK, linewidth=1.5, linestyle="--", zorder=2)
     import textwrap
     ax.set_yticks(range(len(sections)),
                   [textwrap.fill(f"{s} (n={sum(r['section'] == s for r in rows)})", 32)
                    for s in reversed(sections)], color=INK)
+    ax.set_ylim(-0.5, len(sections) - 0.5)
     style_axes(ax)
-    frac = cfg["median_fraction"]
-    rule = "their section median" if frac == 1 else f"{frac:.0%} of their section median"
-    ax.set_xlabel(f"Citations per year (OpenAlex, {year})\npapers {cfg['min_age_years']}+ years old "
-                  f"are discarded below {rule}", color=INK2, fontsize=16)
-    ax.set_title("Citations per year by section (README and archive)", loc="left", color=INK, fontsize=19)
-    legend(ax, {r["status"] for r in rows},
-           "Section median (threshold)" if frac == 1 else f"Threshold ({frac:.0%} of section median)")
-    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    ax.set_xlabel(f"Citations per year (OpenAlex, {year})", color=INK2, fontsize=16)
+    ax.set_title("Papers by section", loc="left", color=INK, fontsize=19)
+    legend(ax, {r["status"] for r in rows})
     fig.savefig(fig_dir / "overview.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
@@ -284,7 +348,7 @@ def plot_growth(growth, year, fig_dir):
     fig_dir.mkdir(parents=True, exist_ok=True)
     xs = [g["year"] for g in growth]
     ys = [g["citations_received"] for g in growth]
-    fig, ax = plt.subplots(figsize=(12, 5.5))
+    fig, ax = plt.subplots(figsize=(9, 4.2), layout="constrained")
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     for side in ("left", "bottom"):
@@ -296,14 +360,11 @@ def plot_growth(growth, year, fig_dir):
     ax.plot(xs, ys, color=COLORS["keep"], linewidth=2, marker="o", markersize=8,
             markeredgecolor="white", markeredgewidth=2, zorder=3)
     if xs and xs[-1] == year:
-        ax.annotate(f"{year}: {ys[-1]:,}\n(year to date)", (xs[-1], ys[-1]), xytext=(-14, 0),
+        ax.annotate(f"{ys[-1]:,} (to date)", (xs[-1], ys[-1]), xytext=(-14, 0),
                     textcoords="offset points", ha="right", va="center", fontsize=14, color=INK2)
-    ax.set_title("Citations received per year by papers in the list and archive",
-                 loc="left", color=INK, fontsize=19)
-    ax.set_ylabel("Citations", color=INK2, fontsize=16)
+    ax.set_title("Citations per year", loc="left", color=INK, fontsize=19)
+    ax.set_ylabel("Citations (OpenAlex)", color=INK2, fontsize=16)
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
-    ax.set_xlabel(f"Year (citations from OpenAlex, retrieved {dt.date.today().isoformat()})",
-                  color=INK2, fontsize=16)
     ticks = [y for y in xs if (xs[-1] - y) % 2 == 0]  # every other year, ending at the latest
     ax.set_xticks(ticks, [str(y) for y in ticks])
 
@@ -316,7 +377,7 @@ def plot_growth(growth, year, fig_dir):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--readme", default=ROOT / "README.md", type=Path)
-    ap.add_argument("--archive", default=ROOT / "ARCHIVE.md", type=Path)
+    ap.add_argument("--archive", default=ROOT / "archive", type=Path, help="archive directory")
     ap.add_argument("--out", default=ROOT / "pruning", type=Path)
     ap.add_argument("--year", default=dt.date.today().year, type=int, help="review year")
     ap.add_argument("--offline", action="store_true",
@@ -330,10 +391,9 @@ def main():
     cfg = json.loads((args.out / "config.json").read_text())
     entries = [{**e, "source": "README"} for e in parse_entries(args.readme.read_text().splitlines())]
     n_readme = len(entries)
-    if args.archive.exists():
-        entries += [{**e, "source": "ARCHIVE"} for e in parse_entries(args.archive.read_text().splitlines())]
+    entries += [{**e, "source": "ARCHIVE"} for e in load_archive(args.archive)]
     print(f"Found {n_readme} papers in {args.readme.name} and {len(entries) - n_readme} in "
-          f"{args.archive.name}" + ("" if args.offline else "; querying OpenAlex..."))
+          f"{args.archive.name}/" + ("" if args.offline else "; querying OpenAlex..."))
 
     cached = {}
     if args.offline or args.fill_missing:
@@ -380,24 +440,41 @@ def main():
         except (LookupError_, BudgetExhausted):
             print("WARNING: could not fetch per-year citation counts; growth.png will be incomplete.")
 
-    # Threshold per section = median_fraction x the median citations/year of ALL papers
-    # in that section: README and ARCHIVE, every age, datasets included.
-    medians = section_medians(rows)
+    # Bars = fractions of the median citations of on-topic papers in the same section
+    # published in the same year (list papers + screened reference papers).
+    ref_path, scr_path = args.out / "reference.csv", args.out / "screening.csv"
+    for p in (ref_path, scr_path):
+        if not p.exists():
+            sys.exit(f"{p} is missing; run scripts/build_reference.py and screen the new papers first.")
+    medians, unscreened = field_medians(rows, ref_path, scr_path, cfg, args.year)
+    min_n = cfg["reference"]["min_reference_papers"]
+    strikes = read_strikes(args.out / "strikes.csv")
     for n, row in enumerate(rows, 1):
-        row["section_median"] = medians.get(row["section"])
-        row["threshold"] = (round(cfg["median_fraction"] * row["section_median"], 2)
-                            if row["section_median"] is not None else None)
+        med, n_ref = medians.get((row["section"], row["year"]), (None, 0))
+        row["section_median"], row["reference_n"] = med, n_ref
+        has_bar = med is not None and n_ref >= min_n
+        row["entry_bar"] = round(cfg["entry_fraction"] * med, 2) if has_bar else None
+        row["exit_bar"] = round(cfg["exit_fraction"] * med, 2) if has_bar else None
+        row["strike_years"] = strikes.get(row["title"], set()) - {args.year}
         row["status"] = classify(row, cfg, args.year)
         row["exempt_reason"] = exemption(row, cfg) if row["status"] == "exempt" else ""
         print(f"  [{n:>3}/{len(rows)}] {row['status']:<10} {str(row['citations']):>6}  {row['title'][:70]}")
-    print("\nSection thresholds "
-          f"({cfg['median_fraction']:.0%} of the median citations/year of all papers in the section):")
-    for sec, med in medians.items():
-        print(f"  {cfg['median_fraction'] * med:7.2f}  (median {med:7.2f})  {sec}")
+    years = range(cfg["reference"]["start_year"], args.year - cfg["grace_years"] + 1)
+    print(f"\nEntry / exit bars in citations ({cfg['entry_fraction']:.0%} / {cfg['exit_fraction']:.0%} of the "
+          f"median of on-topic, same-section, same-year papers; none when fewer than {min_n}) for the "
+          "years under review:")
+    for sec in dict.fromkeys(r["section"] for r in rows):
+        cells = []
+        for y in years:
+            med, n_ref = medians.get((sec, y), (None, 0))
+            cells.append(f"{y}: {cfg['entry_fraction'] * med:5.1f}/{cfg['exit_fraction'] * med:5.1f} "
+                         f"(n={n_ref:>2})" if n_ref >= min_n else f"{y}:  none/ none  (n={n_ref:>2})")
+        print("  " + "   ".join(cells) + f"   {sec}")
 
     args.out.mkdir(exist_ok=True)
     cols = ["source", "section", "subsection", "year", "venue", "model", "first_author", "title", "url",
-            "citations", "age_years", "cites_per_year", "section_median", "threshold", "status", "exempt_reason",
+            "citations", "age_years", "cites_per_year", "section_median", "reference_n", "entry_bar", "exit_bar", "status",
+            "exempt_reason",
             "match", "openalex_id", "openalex_title", "citations_by_year"]
     with open(args.out / "citations.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
@@ -411,19 +488,35 @@ def main():
         w.writeheader()
         w.writerows(growth)
 
+    write_strikes(args.out / "strikes.csv", rows, args.year)
+    for r in rows:
+        if r["status"] == "strike":
+            print(f"WARNING: below the exit bar in this review ({r['citations']} < {r['exit_bar']}); it is "
+                  f"archived if it is below again next year: {r['title']}")
     cand = [r for r in rows if r["status"] == "discard" and r["source"] == "README"]
     with open(args.out / "candidates.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["decision", "reason"] + cols + ["line"], extrasaction="ignore")
         w.writeheader()
         w.writerows({**r, "decision": "remove",
-                     "reason": f"{r['cites_per_year']} citations/year < threshold {r['threshold']}"}
+                     "reason": f"below exit bar in {cfg['exit_reviews']} reviews in a row: {r['citations']} "
+                               f"citations < {r['exit_bar']} ({cfg['exit_fraction']:.0%} of the median of "
+                               f"{r['reference_n']} on-topic papers from {r['year']})"}
                     for r in cand)
 
-    back = [r for r in rows if r["source"] == "ARCHIVE" and r["cites_per_year"] is not None
-            and r["cites_per_year"] >= r["threshold"]]
-    for r in back:
-        print(f"NOTE: archived paper is now at or above its threshold ({r['cites_per_year']} >= "
-              f"{r['threshold']}); consider restoring it: {r['title']}")
+    for r in rows:
+        if r["source"] != "ARCHIVE" or r["citations"] is None or r["status"] == "no code":
+            continue
+        if r["year"] < cfg["reference"]["start_year"]:
+            why = f"published before {cfg['reference']['start_year']}, so it is kept under the current rule"
+        elif r["year"] > args.year - cfg["grace_years"]:
+            continue
+        elif r["entry_bar"] is not None and r["citations"] >= r["entry_bar"]:
+            why = f"at or above its entry bar ({r['citations']} >= {r['entry_bar']}); check for public code"
+        elif r["entry_bar"] is None:
+            why = "its section and year have too few reference papers for a bar"
+        else:
+            continue
+        print(f"NOTE: archived paper passes the current rule ({why}); consider restoring it: {r['title']}")
 
     plot(rows, cfg, args.year, args.out / "figures")
     plot_growth(growth, args.year, args.out / "figures")
@@ -435,6 +528,11 @@ def main():
     for titles in (t for t in dups.values() if len(t) > 1):
         print("\nNOTE: these README entries are the same OpenAlex work (e.g., preprint and published "
               "version); citations are counted once in growth.csv:\n  - " + "\n  - ".join(titles))
+
+    if unscreened:
+        print(f"\nNOTE: {len(unscreened)} reference papers are not in pruning/screening.csv yet. Screen them "
+              "(on_topic yes/no, with section) so they count toward the medians and can be considered "
+              "for the list; see PRUNING.md.")
 
     errors = [r for r in rows if r["match"] == "error"]
     if errors:
@@ -448,7 +546,7 @@ def main():
         if snap.exists():
             shutil.rmtree(snap)
         snap.mkdir(parents=True)
-        for name in ("citations.csv", "candidates.csv", "growth.csv", "config.json"):
+        for name in ("citations.csv", "candidates.csv", "strikes.csv", "growth.csv", "reference.csv", "config.json"):
             shutil.copy2(args.out / name, snap / name)
         shutil.copy2(args.out / "figures" / "overview.png", snap / f"overview_{snap.name}.png")
         print(f"Snapshot saved to {snap}")

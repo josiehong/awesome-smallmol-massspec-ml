@@ -1,0 +1,210 @@
+{
+  "grace_years": 3,
+  "entry_fraction": 0.8,
+  "exit_fraction": 0.5,
+  "exit_reviews": 2,
+  "exempt_sections": [],
+  "exempt_title_keywords": [
+    "dataset",
+    "database",
+    "benchmark",
+    "library",
+    "libraries",
+    "atlas"
+  ],
+  "not_exempt": [
+    {
+      "match": "Modeling and predicting chiral stationary phase enantioselectivity",
+      "reason": "method paper; 'training dataset' in the title is not a dataset release"
+    },
+    {
+      "match": "Database-independent molecular formula annotation",
+      "reason": "method paper; 'database-independent' is not a dataset release"
+    },
+    {
+      "match": "Ultra-fast and accurate electron ionization mass spectrum matching",
+      "reason": "method paper (FastEI); library search, not a dataset release"
+    },
+    {
+      "match": "Deep Learning Driven GC-MS Library Search",
+      "reason": "method paper; library search, not a dataset release"
+    },
+    {
+      "match": "mineMS2: annotation of spectral libraries",
+      "reason": "method paper; annotates libraries, not a dataset release"
+    },
+    {
+      "match": "Reproducible MS/MS library cleaning pipeline",
+      "reason": "software pipeline, not a dataset release"
+    },
+    {
+      "match": "The critical role that spectral libraries play",
+      "reason": "review paper, not a dataset release"
+    }
+  ],
+  "exempt": [
+    {
+      "match": "MassSpecGym in the Wild",
+      "reason": "benchmark release (MassSpecGym v1.5)"
+    }
+  ],
+  "reference": {
+    "description": "Field-wide reference set: papers from the target venues found by each section's search terms. Used only to compute same-year medians; never added to the README.",
+    "start_year": 2020,
+    "min_reference_papers": 5,
+    "venues": {
+      "Nature Methods": "S127827428",
+      "Nature Communications": "S64187185",
+      "Nature Machine Intelligence": "S2912241403",
+      "Nature Biotechnology": "S106963461",
+      "Analytical Chemistry": "S191963794",
+      "J. Am. Soc. Mass Spectrom.": "S60743949",
+      "J. Cheminform.": "S180838163",
+      "JCIM": "S167262187",
+      "Bioinformatics": "S52395412",
+      "Brief. Bioinform.": "S91767247",
+      "J. Chromatogr. A": "S176136234",
+      "PLoS Comput. Biol.": "S86033158",
+      "NeurIPS": "S4363606243",
+      "ICML": "S4306419644",
+      "ICLR": "S4306419637",
+      "AAAI": "S4210191458",
+      "KDD": "S4363608767",
+      "IJCAI": "S4306419999"
+    },
+    "queries": {
+      "Survey/Review papers": {
+        "type": "review",
+        "terms": [
+          {
+            "title": "(\"mass spectrometry\" OR \"mass spectra\" OR \"mass spectrum\" OR \"mass spectral\" OR \"MS/MS\" OR \"tandem mass\" OR \"spectra\" OR \"spectrum\" OR \"spectral\") OR \"metabolomics\" OR \"metabolite\"",
+            "abstract": "(\"mass spectrometry\" OR \"mass spectra\" OR \"mass spectrum\" OR \"mass spectral\" OR \"MS/MS\" OR \"tandem mass\") AND (\"learning\" OR \"neural\" OR \"transformer\" OR \"artificial intelligence\")",
+            "abstract_is_ml_context": false
+          },
+          {
+            "title": "(\"molecular\" OR \"molecule\" OR \"chemical\") AND (\"representation\" OR \"pre-trained\" OR \"pretrained\" OR \"pre-training\" OR \"pretraining\")",
+            "abstract": "(\"learning\" OR \"neural\" OR \"transformer\" OR \"artificial intelligence\")",
+            "abstract_is_ml_context": true
+          }
+        ]
+      },
+      "Discussions in databases": {
+        "terms": [
+          {
+            "title": "((\"mass spectrometry\" OR \"mass spectra\" OR \"mass spectrum\" OR \"mass spectral\" OR \"MS/MS\" OR \"tandem mass\" OR \"spectra\" OR \"spectrum\" OR \"spectral\") OR \"metabolomics\" OR \"small molecule\") AND (\"benchmark\" OR \"benchmarking\" OR \"bias\" OR \"coverage\" OR \"chemical space\" OR \"evaluation\" OR \"evaluating\" OR \"reproducibility\" OR \"platforms\" OR \"dataset\" OR \"datasets\" OR \"pitfalls\")",
+            "abstract": "(\"learning\" OR \"neural\" OR \"transformer\" OR \"artificial intelligence\")",
+            "abstract_is_ml_context": true
+          }
+        ]
+      },
+      "Small molecular representation learning": {
+        "terms": [
+          {
+            "title": "(\"molecular\" OR \"molecule\" OR \"molecules\") AND (\"graph\" OR \"graphs\" OR \"geometric\" OR \"geometry\" OR \"equivariant\" OR \"message passing\" OR \"3D\")",
+            "abstract": "(\"neural\" OR \"learning\")",
+            "abstract_is_ml_context": true
+          }
+        ]
+      },
+      "Mass spectrometry-related properties prediction": {
+        "terms": [
+          {
+            "title": "((\"mass spectrometry\" OR \"mass spectra\" OR \"mass spectrum\" OR \"mass spectral\" OR \"MS/MS\" OR \"tandem mass\" OR \"spectra\" OR \"spectrum\" OR \"spectral\") OR \"fragmentation\" OR \"retention time\" OR \"retention times\" OR \"retention index\" OR \"collision cross section\" OR \"collision cross-section\" OR \"collision cross sections\" OR \"CCS\" OR \"adduct\") AND (\"prediction\" OR \"predicting\" OR \"predict\" OR \"predicts\" OR \"predictor\" OR \"simulation\" OR \"simulating\")",
+            "abstract": "(\"learning\" OR \"neural\" OR \"transformer\" OR \"artificial intelligence\")",
+            "abstract_is_ml_context": true
+          }
+        ]
+      },
+      "Mass spectra representation learning and matching": {
+        "terms": [
+          {
+            "title": "((\"mass spectrometry\" OR \"mass spectra\" OR \"mass spectrum\" OR \"mass spectral\" OR \"MS/MS\" OR \"tandem mass\" OR \"spectra\" OR \"spectrum\" OR \"spectral\") OR \"metabolite\" OR \"metabolites\" OR \"metabolomics\") AND (\"similarity\" OR \"matching\" OR \"annotation\" OR \"identification\" OR \"retrieval\" OR \"embedding\" OR \"embeddings\" OR \"representation\" OR \"representations\" OR \"library search\")",
+            "abstract": "(\"mass spectrometry\" OR \"mass spectra\" OR \"mass spectrum\" OR \"mass spectral\" OR \"MS/MS\" OR \"tandem mass\") AND (\"learning\" OR \"neural\" OR \"transformer\" OR \"artificial intelligence\")",
+            "abstract_is_ml_context": false
+          }
+        ]
+      },
+      "Mass spectra peak annotation/assignment": {
+        "terms": [
+          {
+            "title": "(\"fragment\" OR \"fragments\" OR \"fragmentation\" OR \"peak\" OR \"peaks\") AND (\"annotation\" OR \"annotating\" OR \"assignment\" OR \"tree\" OR \"trees\" OR \"in silico\")",
+            "abstract": "(\"mass spectrometry\" OR \"mass spectra\" OR \"mass spectrum\" OR \"mass spectral\" OR \"MS/MS\" OR \"tandem mass\")",
+            "abstract_is_ml_context": false
+          }
+        ]
+      },
+      "Chemical formula prediction from mass spectra": {
+        "terms": [
+          {
+            "title": "\"molecular formula\" OR \"molecular formulae\" OR \"molecular formulas\" OR \"chemical formula\" OR \"chemical formulas\" OR \"elemental composition\" OR \"formula annotation\" OR \"formula assignment\"",
+            "abstract": "(\"mass spectrometry\" OR \"mass spectra\" OR \"mass spectrum\" OR \"mass spectral\" OR \"MS/MS\" OR \"tandem mass\")",
+            "abstract_is_ml_context": false
+          }
+        ]
+      },
+      "De novo molecular structure elucidation from MS/MS spectra": {
+        "terms": [
+          {
+            "title": "(\"de novo\" OR \"structure elucidation\" OR \"structural elucidation\" OR \"structure generation\" OR \"molecular generation\" OR \"molecule generation\" OR \"generation of molecules\" OR \"generating molecules\" OR \"generative\" OR \"elucidate\" OR \"elucidating\") AND (\"spectra\" OR \"spectrum\" OR \"spectrometry\" OR \"MS/MS\" OR \"metabolite\" OR \"metabolites\")",
+            "abstract": "(\"mass spectrometry\" OR \"mass spectra\" OR \"mass spectrum\" OR \"mass spectral\" OR \"MS/MS\" OR \"tandem mass\")",
+            "abstract_is_ml_context": false
+          }
+        ]
+      },
+      "Machine learning in small molecules chromatography": {
+        "terms": [
+          {
+            "title": "(\"chromatography\" OR \"chromatographic\" OR \"enantioseparation\" OR \"enantioselectivity\" OR \"stationary phase\" OR \"stationary phases\" OR \"retention\") AND (\"learning\" OR \"neural\" OR \"machine\" OR \"prediction\" OR \"predicting\" OR \"QSRR\" OR \"artificial intelligence\")",
+            "abstract": "(\"learning\" OR \"neural\" OR \"transformer\" OR \"artificial intelligence\")",
+            "abstract_is_ml_context": true
+          }
+        ]
+      }
+    },
+    "exclude_title_words": [
+      "peptide",
+      "proteom",
+      "protein",
+      "glycan",
+      "antibod",
+      "crystal",
+      "material"
+    ],
+    "exclude_title_words_note": "Titles containing these (case-insensitive) are dropped: proteomics and materials papers are outside the list's scope.",
+    "query_note": "Each query is a pair: 'title' must match the paper title, 'abstract' must match its title or abstract (OpenAlex title.search and title_and_abstract.search; no stemming, so word forms are listed). Papers in ml_venues skip the 'abstract' check when it only asks for ML context, because the venue implies it and many conference records have no abstract.",
+    "ml_venues": [
+      "NeurIPS",
+      "ICML",
+      "ICLR",
+      "AAAI",
+      "KDD",
+      "Nature Machine Intelligence",
+      "IJCAI"
+    ],
+    "venue_abbreviations": [
+      "Nat. Methods",
+      "Nat. Commun",
+      "Nat. Mach",
+      "Nat. Biotech",
+      "Anal. Chem",
+      "J. Am. Soc. Mass",
+      "J. Cheminform",
+      "JCIM",
+      "Bioinformatics",
+      "Brief. Bioinform",
+      "J. Chromatogr",
+      "PLoS Comput",
+      "NeurIPS",
+      "ICML",
+      "ICLR",
+      "AAAI",
+      "KDD",
+      "IJCAI"
+    ],
+    "venue_abbreviations_note": "README venue labels that count as target venues (prefix match)."
+  },
+  "code_exempt_sections": [
+    "Survey/Review papers"
+  ],
+  "code_exempt_sections_note": "Sections whose papers go into the README without public code (reviews do not release code)."
+}

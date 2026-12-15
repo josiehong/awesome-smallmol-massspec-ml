@@ -1,16 +1,24 @@
-# Pruning Policy
+# Selection and Pruning Policy
 
-An awesome list should hold the best work, not every paper. This file describes how older papers with little impact are moved from [README.md](README.md) to [ARCHIVE.md](ARCHIVE.md). Nothing is deleted outright.
+An awesome list should hold the best work, not every paper. This file describes one rule that decides both which papers from the field go into [README.md](README.md) and which go to the [archive](archive/). Nothing is deleted outright.
+
+The rule is meant to keep good work, including work that takes time to be noticed. Papers get three years before citations are judged, a paper must fall well below the field in two reviews in a row before it leaves, and the archive is checked every year so papers can come back.
 
 ## Rule
 
-A paper is **discarded** (moved to the archive) when all three conditions hold:
+The same rule applies to papers already in the list and to papers found in the field (see [Bars](#bars) for how the field is collected).
 
-1. **Old enough.** It was published at least 5 years before the review date. Newer papers have not had time to collect citations.
-2. **Low impact for its age.** Its citations per year (total citations ÷ years since publication) fall below its section's median (see [Thresholds](#thresholds)).
-3. **Not exempt.** None of the exemptions below apply.
+1. **Before 2020: kept.** Papers published before 2020 stay in the README. They were picked as established work, and the field search starts in 2020.
+2. **Under 3 years old: not judged.** Citations in the first years say little about a paper's value. Papers younger than 3 years (published in the review year or the two years before) go into the README by hand if they are on-topic and have public code, and are first judged in the review of the year they turn 3.
+3. **3 years and older: judged on citations,** against on-topic papers from the same section and publication year ("the median" below). There are two bars:
+   - **Entry bar, 80% of the median.** A paper from the field enters the README, and an archived paper returns, when its total citations reach this bar.
+   - **Exit bar, 50% of the median.** A README paper leaves only when it is below this bar in two yearly reviews in a row. The first time, it gets a warning (a strike, recorded in `pruning/strikes.csv`).
 
-The script marks these papers for removal; a maintainer can overrule any of them before they are archived.
+   A paper between the bars stays where it is. A section-year with fewer than 5 on-topic papers has no bars, and its papers pass.
+4. **Public code.** A paper that passes goes into the README only if it has public code. One without code goes to the archive with the reason `no public code found`, and comes back when code is found. Review papers (`Survey/Review papers`, set in `code_exempt_sections` in `pruning/config.json`) don't need code.
+5. **Exemptions.** Datasets are never pruned (see [Exemptions](#exemptions)).
+
+Papers that fail the citation rule go to the archive whether or not they have code. The script marks README papers for removal; a maintainer can overrule any of them before they are archived. Settings are in `pruning/config.json`: `grace_years` (3), `entry_fraction` (0.8), `exit_fraction` (0.5) and `exit_reviews` (2).
 
 ## Exemptions
 
@@ -24,40 +32,47 @@ In `pruning/config.json`:
 - `not_exempt`: corrections for keyword false positives, e.g., a method paper whose title mentions its "training dataset".
 - `exempt_sections` and `exempt`: whole sections or named papers to exempt. Both are empty.
 
-## Thresholds
+## Bars
 
-Raw citation counts are not comparable across sections. A general GNN paper (e.g., SchNet, DimeNet) collects far more citations than a chromatography or CCS-prediction paper of the same quality. So each section's threshold comes from its own citation level:
+The list is curated, so its own papers are a poor baseline: a median taken over them alone is high, and judging the list against itself would prune strong papers. Each paper is compared with the field instead.
 
-> **threshold = the median citations/year of all papers in the section**
+> **median = the median citations of on-topic papers from the same section and publication year, in the target venues**
+>
+> **entry bar = 80% × median; exit bar = 50% × median**
 
-The median is taken over **every paper in the section** that has a citation count: papers in `README.md` and papers already moved to `ARCHIVE.md`, recent papers and datasets included. Because archived papers stay in the calculation, pruning does not raise the median: discarding the lower half of a section one year does not make the bar higher the next year.
+**Field search.** `scripts/build_reference.py` queries OpenAlex for every section and writes `pruning/reference.csv`. Settings are under `reference` in `pruning/config.json`:
 
-Each run sorts every paper into one of four groups, shown in `pruning/figures/overview.png`:
+- **Target venues:** Nature Methods, Nat. Commun., Nat. Mach. Intell., Nat. Biotechnol., Anal. Chem., JASMS, J. Cheminform., JCIM, Bioinformatics, Brief. Bioinform., J. Chromatogr. A, PLoS Comput. Biol., NeurIPS, ICML, ICLR, AAAI, IJCAI and KDD. A paper counts if any of its OpenAlex locations is one of these venues.
+- **Years:** 2020 to the review year.
+- **Search terms per section:** the section's topic must appear in the title, and the ML or mass spectrometry context in the title or abstract. ML venues skip the ML-context check, because many of their records have no abstract. Small molecular representation learning is limited to geometric and graph models of molecules. Titles mentioning peptides, proteomics, proteins, glycans, antibodies, crystals or materials are dropped.
+
+**Screening.** Keyword search is noisy, so every paper it finds is screened by hand in `pruning/screening.csv`: `on_topic` (`yes`/`no`) and, for on-topic papers, the README `section`, `subsection` and `group` it belongs in. On-topic means a method for small-molecule mass spectrometry or chromatography that fits the section (for formula and peak annotation, computational methods without ML count too), or, for representation learning, a general graph or geometric model of molecules. Proteomics, imaging, microbial typing, IR/UV/NMR, process optimization, molecule generation, docking and single-property applications are off-topic. The report lists reference papers that have not been screened yet.
+
+**Medians.** The pool for a section and year is the list's own papers from target venues (README and archive) plus the on-topic screened papers. Off-topic papers do not count. Papers of the same age have had the same time to collect citations, so total citations are compared directly.
+
+**Known gaps.** OpenAlex indexes some conference papers only as arXiv preprints (e.g., DimeNet, DimeNet++, SphereNet), and title search misses papers whose titles don't name the topic. Several section-years have fewer than 5 on-topic papers, so they have no bars yet.
+
+**Why these settings.** In this field, the order among papers from the same year changes a lot in their first two years and much less afterwards, so three years is a fair first look. Separate bars keep a paper near the line from moving in and out every year. Citations from recent years alone were tried as a way to rescue slow starters, but they tracked total citations so closely that they changed nothing; a late riser comes back through the yearly check of the archive instead.
+
+Each run sorts every paper into one of these groups, shown in `pruning/figures/overview.png`:
 
 | Group | Meaning |
 | --- | --- |
-| Reviewed and discarded (yellow) | 5+ years old and below the section median; already in `ARCHIVE.md`, or marked for removal |
-| Reviewed and kept (blue) | 5+ years old and at or above the section median |
-| Dataset (never pruned, aqua) | releases a dataset, database, benchmark, library or atlas |
-| Too new to review (gray) | younger than 5 years |
+| Discarded (yellow) | archived below its entry bar, or marked for removal after a second review below its exit bar |
+| Warned once (red) | in the README, below its exit bar in this review only |
+| No public code (violet) | passes on citations, archived for lack of public code |
+| Kept (blue) | 3 years or older and in the README |
+| Before 2020 (always kept, dark blue) | published before 2020 |
+| Dataset (always kept, aqua) | releases a dataset, database, benchmark, library or atlas |
+| Under 3 years (gray) | not judged yet (in the README, or archived awaiting judgment) |
 
-If an archived paper later rises above its section median, the script prints a note suggesting it be restored.
+The script prints the bars for each section and year, warns about README papers below their exit bar, and notes any archived paper that now clears its entry bar. `citations.csv` records each paper's same-year median (`section_median`), the number of papers behind it (`reference_n`), its `entry_bar` and `exit_bar`.
 
-The threshold is `median_fraction` × the median, with `median_fraction: 1.0` in `pruning/config.json`. Each run prints the median and threshold for every section and writes them to `citations.csv` (`section_median`, `threshold`).
+**History.** The first review on 2026-12-14 used an earlier rule (the median of the list's own papers) and archived 9 papers. All 9 passed the field-based rule and were restored the same day.
 
-Thresholds from the first review (2026-12-14):
+The same day, the rule was applied to the field for the first time: 610 papers from the target venues (2020–2025) were screened, and 190 were on-topic. Of these, 101 passed and had code (or were reviews) and were added to the README. 17 passed but had no public code, and 72 fell below their threshold; those 89 went to the archive. Three README papers fell below their threshold and were archived too (3DGCL, DeepGCN-RT, PPGB_MS2). `pruning/selection.csv` records each on-topic paper's citations, threshold, result and code link.
 
-| Section | Median citations/year (threshold) |
-| --- | ---: |
-| Survey/Review papers | 36.75 |
-| Discussions in databases | 71.50 |
-| Small molecular representation learning | 100.92 |
-| Mass spectrometry-related properties prediction | 28.19 |
-| Mass spectra representation learning and matching | 21.67 |
-| Mass spectra peak annotation/assignment | 42.83 |
-| Chemical formula prediction from mass spectra | 35.00 |
-| De novo molecular structure elucidation from MS/MS spectra | 47.50 |
-| Machine learning in small molecules chromatography | 9.55 |
+On 2026-12-15 the rule changed to the current one (3-year grace period, entry and exit bars). Under it, the three papers archived the day before were restored (3DGCL and DeepGCN-RT are above their exit bars; PPGB_MS2 is under 3 years old), and the 36 archived 2024–2025 papers that had fallen below the old threshold were relabeled `awaiting judgment`: they are judged from 2027 and 2028, and their code has not been checked yet. All 95 judged README papers clear their exit bars (or have no bars), so no paper has a strike.
 
 ## Citation source
 
@@ -70,17 +85,20 @@ Use one source for every paper and record the date of the lookup, because counts
 
 The scripts need Python 3 and `matplotlib` (`pip install matplotlib`). Without an API key, OpenAlex gives a small free daily budget shared by everyone on your IP address, enough for roughly one full run a day. For a budget of your own, get a [free key](https://help.openalex.org/api/authentication/) and `export OPENALEX_API_KEY=...`.
 
-1. **Collect and report.**
+1. **Collect and report.** First rebuild the reference set, so its citation counts are from the same day:
    ```bash
+   python scripts/build_reference.py
    python scripts/citation_report.py
    ```
+   Screen any new reference papers the report lists in `pruning/screening.csv` and run the report again.
    This writes to `pruning/`:
-   - `citations.csv`: every paper in `README.md` and `ARCHIVE.md` (`source` column) with its citations, citations/year, section median, threshold and status (`discard`, `keep`, `exempt`, `too new`, `not found`);
+   - `citations.csv`: every paper in `README.md` and the archive (`source` column) with its citations, citations/year, same-year reference median, entry and exit bars and status (`discard`, `strike`, `no code`, `keep`, `before`, `exempt`, `too new`, `not found`);
+   - `strikes.csv`: README papers that were below their exit bar, with the review years they were below in. The report updates it on every run; it is the memory behind "two reviews in a row", so commit it with each review;
    - `candidates.csv`: the papers in `README.md` to discard, with `decision` set to `remove` and the `reason` filled in;
-   - `figures/overview.png`: one row per section showing the citations/year of every paper against the section's threshold.
+   - `figures/overview.png`: one row per section showing the citations/year of every paper, colored by status;
    - `growth.csv` and `figures/growth.png`: the total citations the papers in the list received in each calendar year, to show how the field is growing. Paper counts are left out because the list is curated, not a full count of the field. A preprint and its published version are often one OpenAlex record; the script warns when two entries match the same record and counts its citations once.
 
-   To try a different `median_fraction` without querying OpenAlex again, edit `pruning/config.json` and run `python scripts/citation_report.py --offline`.
+   To try different bars without querying OpenAlex again, edit `pruning/config.json` and run `python scripts/citation_report.py --offline`.
    If some lookups fail (OpenAlex rate limit), run `python scripts/citation_report.py --fill-missing`, which only queries the papers that have no count yet.
    Add `--snapshot` to save a dated record in `pruning/history/<date>/`: the CSVs, `config.json` and the overview plot as `overview_<date>.png`.
 2. **Check papers marked `not found`** in `citations.csv` by hand.
@@ -90,13 +108,14 @@ The scripts need Python 3 and `matplotlib` (`pip install matplotlib`). Without a
    python scripts/archive_pruned.py --dry-run   # preview
    python scripts/archive_pruned.py
    ```
-   This moves every row marked `remove` from `README.md` to `ARCHIVE.md` without changing the text, under the same section and subsection headings. It refuses to move any paper that is exempt under `config.json`, even if it is marked `remove`.
-5. **One pull request per review.** Put `candidates.csv` and any overrules in the PR description, so the reasoning stays in the history.
+   This moves every row marked `remove` from `README.md` to `archive/<year>.csv`, the file for its publication year, with its section, subsection, citations, the exit bar it fell below, the reason and its verbatim README line. It refuses to move any paper that is exempt under `config.json`, even if it is marked `remove`.
+5. **Add papers from the field.** On-topic papers from `screening.csv` that are 3 years or older and clear their entry bar go into the README if they have public code; the rest go to `archive/<year>.csv` with the reason (`below entry bar` or `no public code found`). Younger on-topic papers are added by hand if they have code; otherwise they can be kept in the archive as `awaiting judgment`.
+6. **One pull request per review.** Put `candidates.csv` and any overrules in the PR description, so the reasoning stays in the history.
 
 ## Schedule
 
-Review once a year. Each review uses that year's date for the age and citations/year calculations.
+Review once a year. Each review judges every paper from 2020 up to three years before the review year (in 2026: 2020–2023), so each year's papers are first judged three years later. Two reviews in a row means two consecutive yearly reviews; if a year is skipped, a paper's strike count starts again.
 
 ## Restoring a paper
 
-If a paper was archived but has since become important (cited more, or adopted as a baseline), move it back to `README.md` in a pull request that gives the reason.
+If an archived paper now clears its entry bar (the report notes it), or its code has been released, move its line back to `README.md` and delete its row from `archive/<year>.csv` in a pull request that gives the reason. Rows that came from the README keep their verbatim line in the `line` column.
