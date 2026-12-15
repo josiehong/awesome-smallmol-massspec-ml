@@ -272,6 +272,7 @@ Models are grouped by what they encode. Point-based (or quantum-based) methods u
 
 **Retention time prediction** <a id="retention-time-prediction"></a>
 
+- [KDD 2027] [TIMPANI] Hong, Yuhui, and Haixu Tang. [TIMPANI: Target-Informed Pretraining for Retention-Time Prediction across Chromatographic Conditions](https://www.biorxiv.org/content/10.1101/2025.06.26.661631) [\[code\]](https://github.com/josiehong/TIMPANI)
 - [Anal. Chem. 2026] [MultiModal-RI] Wang, Xujie, et al. [System-Independent Retention Index Prediction via Multimodal Molecular Representation Learning](https://pubs.acs.org/doi/10.1021/acs.analchem.6c05729)
 - [Nat. Methods 2026] Kretschmer, Fleming, et al. [Times are changing but order matters: transferable prediction of small-molecule liquid chromatography retention times](https://www.nature.com/articles/s41592-026-03243-2) [\[website\]](https://2-step.boeckerlab.uni-jena.de/)
 - [Anal. Chem. 2025] Stienstra, Cailum M. K., et al. [From Reverse Phase Chromatography to HILIC: Graph Transformers Power Method-Independent Machine Learning of Retention Times](https://doi.org/10.1021/acs.analchem.4c05859) [\[code\]](https://github.com/HopkinsLaboratory/Graphormer-RT)
