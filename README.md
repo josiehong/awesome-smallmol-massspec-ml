@@ -149,11 +149,14 @@ Models are grouped by what they encode. Point-based (or quantum-based) methods u
 - [ICLR 2022] [GraphMVP] Liu, Shengchao, et al. [Pre-training molecular graph representation with 3d geometry](https://arxiv.org/abs/2110.07728) [\[code\]](https://github.com/chao1224/GraphMVP)
 - [Nat. Mach. Intell. 2022] Wang, Yuyang, et al. [Molecular contrastive learning of representations via graph neural networks](https://doi.org/10.1038/s42256-022-00447-x) [\[code\]](https://github.com/yuyangw/MolCLR)
 - [NeurIPS 2020] [GROVER] Rong, Yu, et al. [Self-supervised graph transformer on large-scale molecular data](https://proceedings.neurips.cc/paper/2020/hash/94aef38441efa3380a3bed3faf1f9d5d-Abstract.html) [\[code\]](https://github.com/tencent-ailab/grover)
+- [JCIM 2025] [KGG] To, Van-Thinh, et al. [KGG: Knowledge-Guided Graph Self-Supervised Learning to Enhance Molecular Property Predictions](https://doi.org/10.1021/acs.jcim.5c01068) [\[code\]](https://github.com/ThinhUMP/KGGraph)
+- [ICLR 2023] [GeoSSL-DDM] Liu, Shengchao, et al. [Molecular geometry pretraining with se (3)-invariant denoising distance matching](https://arxiv.org/abs/2206.13602) [\[code\]](https://github.com/chao1224/GeoSSL)
+- [ICML 2022] Stark, Hannes, et al. [3D Infomax improves GNNs for Molecular Property Prediction](https://doi.org/10.48550/arxiv.2110.04126) [\[code\]](https://github.com/HannesStark/3DInfomax)
+- [ICLR 2020] [InfoGraph] Sun, Fan-Yun, et al. [Infograph: Unsupervised and semi-supervised graph-level representation learning via mutual information maximization](https://arxiv.org/abs/1908.01000) [\[code\]](https://github.com/sunfanyunn/InfoGraph)
 
 <details>
-<summary>More papers (25)</summary>
+<summary>More papers (21)</summary>
 
-- [JCIM 2025] [KGG] To, Van-Thinh, et al. [KGG: Knowledge-Guided Graph Self-Supervised Learning to Enhance Molecular Property Predictions](https://doi.org/10.1021/acs.jcim.5c01068) [\[code\]](https://github.com/ThinhUMP/KGGraph)
 - [Bioinformatics 2025] [CSGL] Li, Anchen, et al. [CSGL: chemical synthesis graph learning for molecule representation](https://doi.org/10.1093/bioinformatics/btaf355) [\[code\]](https://github.com/li-2023/CSGL)
 - [ICLR 2025] [DenoiseVAE] Liu, Yurou, et al. [DenoiseVAE: Learning Molecule-Adaptive Noise Distributions for Denoising-based 3D Molecular Pre-training](https://proceedings.iclr.cc/paper_files/paper/2025/hash/37e9e62294ff6607f6f7c170cc993f2c-Abstract-Conference.html) [\[code\]](https://github.com/liuyurou1/DenoiseVAE)
 - [ICLR 2025] An, Junyi, et al. [Equivariant Masked Position Prediction for Efficient Molecular Representation](https://doi.org/10.48550/arxiv.2502.08209) [\[code\]](https://github.com/ajy112/EMPP)
@@ -162,14 +165,12 @@ Models are grouped by what they encode. Point-based (or quantum-based) methods u
 - [Brief. Bioinform. 2024] [DGCL] Jiang, Xiuyu, et al. [DGCL: dual-graph neural networks contrastive learning for molecular property prediction](https://doi.org/10.1093/bib/bbae474) [\[code\]](https://github.com/Sysuzqs/DGCL)
 - [JCIM 2024] Xie, Jiancong, et al. [Self-Supervised Contrastive Molecular Representation Learning with a Chemical Synthesis Knowledge Graph](https://doi.org/10.1021/acs.jcim.4c00157) [\[code\]](https://github.com/biomed-AI/ReaKE)
 - [IJCAI 2024] Xiang, Hongxin, et al. [An Image-enhanced Molecular Graph Representation Learning Framework](https://doi.org/10.24963/ijcai.2024/675) [\[code\]](https://github.com/HongxinXiang/IEM)
-- [ICLR 2023] [GeoSSL-DDM] Liu, Shengchao, et al. [Molecular geometry pretraining with se (3)-invariant denoising distance matching](https://arxiv.org/abs/2206.13602) [\[code\]](https://github.com/chao1224/GeoSSL)
 - [AAAI 2023] Jiao, Rui, et al. [Energy-Motivated Equivariant Pretraining for 3D Molecular Graphs](https://doi.org/10.1609/aaai.v37i7.25978) [\[code\]](https://github.com/jiaor17/3D-EMGP)
 - [NeurIPS 2023] Liu, Zhiyuan, et al. [Rethinking Tokenizer and Decoder in Masked Graph Modeling for Molecules](https://doi.org/10.52202/075280-1125) [\[code\]](https://github.com/syr-cn/SimSGT)
 - [KDD 2023] Wang, Xu, et al. [Automated 3D Pre-Training for Molecular Property Prediction](https://doi.org/10.1145/3580305.3599252) [\[code\]](https://github.com/LARS-research/3D-PGT)
 - [NeurIPS 2023] Wang, Hanchen, et al. [Evaluating Self-Supervised Learning for Molecular Graph Embeddings](https://doi.org/10.52202/075280-2977) [\[code\]](https://github.com/hansen7/MolGraphEval)
 - [NeurIPS 2023] Luong, Kha-Dinh, et al. [Fragment-based Pretraining and Finetuning on Molecular Graphs](https://doi.org/10.52202/075280-0771) [\[code\]](https://github.com/lvkd84/GraphFP)
 - [Bioinformatics 2023] [3DGCL] Moon, Kisung, et al. [3D graph contrastive learning for molecular property prediction](https://academic.oup.com/bioinformatics/article/39/6/btad371/7192173) [\[code\]](https://github.com/moonkisung/3DGCL)
-- [ICML 2022] Stark, Hannes, et al. [3D Infomax improves GNNs for Molecular Property Prediction](https://doi.org/10.48550/arxiv.2110.04126) [\[code\]](https://github.com/HannesStark/3DInfomax)
 - [AAAI 2022] [GeomGCL] Li, Shuangli, et al. [GeomGCL: Geometric Graph Contrastive Learning for Molecular Property Prediction](https://doi.org/10.1609/aaai.v36i4.20377) [\[code\]](https://github.com/agave233/GeomGCL)
 - [AAAI 2022] Yin, Fang, et al. [Molecular Contrastive Learning with Chemical Element Knowledge Graph](https://doi.org/10.1609/aaai.v36i4.20313) [\[code\]](https://github.com/ZJU-Fangyin/KCL)
 - [KDD 2022] [KPGT] Li, Han, et al. [KPGT: Knowledge-Guided Pre-training of Graph Transformer for Molecular Property Prediction](https://doi.org/10.1145/3534678.3539426) [\[code\]](https://github.com/lihan97/KPGT)
@@ -177,7 +178,6 @@ Models are grouped by what they encode. Point-based (or quantum-based) methods u
 - [NeurIPS 2021] [MGSSL] Zhang, Zaixi, et al. [Motif-based graph self-supervised learning for molecular property prediction](https://arxiv.org/abs/2110.00987) [\[code\]](https://github.com/zaixizhang/MGSSL)
 - [NeurIPS 2021] [GemNet] Gasteiger, Johannes, et al. [Gemnet: Universal directional graph neural networks for molecules](https://proceedings.neurips.cc/paper/2021/hash/35cf8659cfcb13224cbd47863a34fc58-Abstract.html) [\[code\]](https://github.com/TUM-DAML/gemnet_pytorch)
 - [KDD 2021] [MoCL] Sun, Mengying, et al. [MoCL: Data-driven Molecular Fingerprint via Knowledge-aware Contrastive Learning from Molecular Graph](https://doi.org/10.1145/3447548.3467186) [\[code\]](https://github.com/illidanlab/MoCL-DK)
-- [ICLR 2020] [InfoGraph] Sun, Fan-Yun, et al. [Infograph: Unsupervised and semi-supervised graph-level representation learning via mutual information maximization](https://arxiv.org/abs/1908.01000) [\[code\]](https://github.com/sunfanyunn/InfoGraph)
 
 </details>
 
@@ -193,14 +193,17 @@ Models are grouped by what they encode. Point-based (or quantum-based) methods u
 - [Chem. Mater 2019] [MEGNet] Chen, Chi, et al. [Graph networks as a universal machine learning framework for molecules and crystals](https://pubs.acs.org/doi/full/10.1021/acs.chemmater.9b01294) [\[preprint\]](https://arxiv.org/abs/1812.05055) [\[code\]](https://github.com/materialsvirtuallab/megnet)
 - [PMLR 2017] Gilmer, Justin, et al. [Neural message passing for quantum chemistry](https://proceedings.mlr.press/v70/gilmer17a) [\[code\]](https://github.com/brain-research/mpnn)
 - [NeurIPS 2015] [Neural FPs] Duvenaud, David K., et al. [Convolutional networks on graphs for learning molecular fingerprints](https://proceedings.neurips.cc/paper/2015/hash/f9be311e65d81a9ad8150a60844bb94c-Abstract.html) [\[code\]](https://github.com/HIPS/neural-fingerprint)
-
-<details>
-<summary>More papers (28)</summary>
-
 - [JCIM 2025] [RIGR] Zalte, Akshat Shirish, et al. [RIGR: Resonance-Invariant Graph Representation for Molecular Property Prediction](https://doi.org/10.1021/acs.jcim.5c00495) [\[code\]](https://github.com/akshatzalte/rigr)
 - [JCIM 2025] Lu, Min, et al. [Quantum-Embedded Graph Neural Network Architecture for Molecular Property Prediction](https://doi.org/10.1021/acs.jcim.5c01019) [\[code\]](https://qcloud.originqc.com.cn/zh/programming/QPanda)
-- [ICLR 2025] Wang, Shih-Hsin, et al. [A Theoretically-Principled Sparse, Connected, and Rigid Graph Representation of Molecules](https://proceedings.iclr.cc/paper_files/paper/2025/hash/59ac7b4faef41e5c49d4fee24f3e8fbb-Abstract-Conference.html) [\[code\]](https://github.com/Utah-Math-Data-Science/UnitSphere)
 - [Bioinformatics 2024] Zhao, Bangyi, et al. [Molecular property prediction based on graph structure learning](https://doi.org/10.1093/bioinformatics/btae304) [\[code\]](https://github.com/zby961104/GSL-MPP)
+- [AAAI 2023] [Molformer] Wu, Fang, et al. [Molformer: Motif-based transformer on 3d heterogeneous molecular graphs](https://ojs.aaai.org/index.php/AAAI/article/view/25662) [\[code\]](https://github.com/smiles724/Molformer/tree/master)
+- [ICLR 2023] Luo, Shengjie, et al. [One Transformer Can Understand Both 2D & 3D Molecular Data](https://doi.org/10.48550/arxiv.2210.01765) [\[code\]](https://github.com/lsj2408/Transformer-M)
+- [ICLR 2020] [DimeNet] Gasteiger, Johannes, et al. [Directional message passing for molecular graphs](https://arxiv.org/abs/2003.03123) [\[code\]](https://github.com/gasteigerjo/dimenet)
+
+<details>
+<summary>More papers (22)</summary>
+
+- [ICLR 2025] Wang, Shih-Hsin, et al. [A Theoretically-Principled Sparse, Connected, and Rigid Graph Representation of Molecules](https://proceedings.iclr.cc/paper_files/paper/2025/hash/59ac7b4faef41e5c49d4fee24f3e8fbb-Abstract-Conference.html) [\[code\]](https://github.com/Utah-Math-Data-Science/UnitSphere)
 - [ICLR 2024] [Long-Short-Range Message-Passing] Li, Yunyang, et al. [Long-Short-Range Message-Passing: A Physics-Informed Framework to Capture Non-Local Interaction for Scalable Molecular Dynamics Simulation](https://doi.org/10.48550/arxiv.2304.13542) [\[code\]](https://github.com/liyy2/LSR-MP)
 - [Bioinformatics 2024] Morehead, Alex, et al. [Geometry-complete perceptron networks for 3D molecular graphs](https://doi.org/10.1093/bioinformatics/btae087) [\[code\]](https://github.com/BioinfoMachineLearning/GCPNet)
 - [ICML 2024] Hussain, Md. Shamim, et al. [Triplet Interaction Improves Graph Transformers: Accurate Molecular Graph Learning with Triplet Graph Transformers](https://doi.org/10.48550/arxiv.2402.04538) [\[code\]](https://github.com/shamim-hussain/tgt)
@@ -208,8 +211,6 @@ Models are grouped by what they encode. Point-based (or quantum-based) methods u
 - [JCIM 2024] Zhang, Qingtian, et al. [A New Fingerprint and Graph Hybrid Neural Network for Predicting Molecular Properties](https://doi.org/10.1021/acs.jcim.4c00586) [\[code\]](https://github.com/random-zhang/FGNN.git)
 - [Bioinformatics 2024] Wang, Honghao, et al. [Chain-aware graph neural networks for molecular property prediction](https://doi.org/10.1093/bioinformatics/btae574) [\[code\]](https://github.com/Assassinswhh/Molpath)
 - [Brief. Bioinform. 2024] [Mix-Key] Jiang, Tianyi, et al. [Mix-Key: graph mixup with key structures for molecular property prediction](https://doi.org/10.1093/bib/bbae165) [\[code\]](https://github.com/josieyi/Mix-Key)
-- [AAAI 2023] [Molformer] Wu, Fang, et al. [Molformer: Motif-based transformer on 3d heterogeneous molecular graphs](https://ojs.aaai.org/index.php/AAAI/article/view/25662) [\[code\]](https://github.com/smiles724/Molformer/tree/master)
-- [ICLR 2023] Luo, Shengjie, et al. [One Transformer Can Understand Both 2D & 3D Molecular Data](https://doi.org/10.48550/arxiv.2210.01765) [\[code\]](https://github.com/lsj2408/Transformer-M)
 - [ICML 2023] Kosmala, Arthur, et al. [Ewald-based Long-Range Message Passing for Molecular Graphs](https://doi.org/10.48550/arxiv.2303.04791) [\[code\]](https://github.com/arthurkosmala/EwaldMP)
 - [Brief. Bioinform. 2023] [HimGNN] Shen, Han, et al. [HimGNN: a novel hierarchical molecular graph representation learning framework for property prediction](https://doi.org/10.1093/bib/bbad305) [\[code\]](https://github.com/UnHans/HimGNN)
 - [J. Cheminform. 2023] [ABT-MPNN] Liu, Chengyou, et al. [ABT-MPNN: an atom-bond transformer-based message-passing neural network for molecular property prediction](https://doi.org/10.1186/s13321-023-00698-9) [\[code\]](https://github.com/LCY02/ABT-MPNN)
@@ -224,7 +225,6 @@ Models are grouped by what they encode. Point-based (or quantum-based) methods u
 - [JCIM 2022] [HiGNN] Zhu, Weimin, et al. [HiGNN: A Hierarchical Informative Graph Neural Network for Molecular Property Prediction Equipped with Feature-Wise Attention](https://doi.org/10.1021/acs.jcim.2c01099) [\[code\]](https://github.com/idrugLab/hignn)
 - [Nat. Commun 2021] Chen, Dong, et al. [Algebraic graph-assisted bidirectional transformers for molecular property prediction](https://doi.org/10.1038/s41467-021-23720-w) [\[code\]](https://github.com/ChenDdon/AGBTcode)
 - [NeurIPS 2020] [DimeNet++] Klicpera, Johannes, et al. [Fast and uncertainty-aware directional message passing for non-equilibrium molecules](https://arxiv.org/abs/2011.14115) [\[code\]](https://github.com/gasteigerjo/dimenet)
-- [ICLR 2020] [DimeNet] Gasteiger, Johannes, et al. [Directional message passing for molecular graphs](https://arxiv.org/abs/2003.03123) [\[code\]](https://github.com/gasteigerjo/dimenet)
 
 </details>
 

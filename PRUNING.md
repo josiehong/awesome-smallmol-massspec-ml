@@ -117,7 +117,7 @@ The scripts need Python 3 and `matplotlib` (`pip install matplotlib`). Without a
    python scripts/layout_readme.py --dry-run   # preview
    python scripts/layout_readme.py
    ```
-   Small molecular representation learning is a large field of its own, so in each of its groups the README shows the best-known papers first and collapses the rest into a "More papers" block. A paper stays in view if it was published before 2020, has at least 3× the median citations of same-topic papers from its year, or is listed in `always_show`. Settings are under `collapse` in `pruning/config.json`. The script reads `citations.csv`, so run it after the report, and again after archiving or adding papers. It only moves lines. Pruning treats papers inside and outside the "More papers" block the same.
+   Small molecular representation learning is a large field of its own, so in each of its groups the README shows the best-known papers first and collapses the rest into a "More papers" block. A paper stays in view if it was published before 2020, has at least 2× the median citations of same-topic papers from its year, or is listed in `always_show`. Settings are under `collapse` in `pruning/config.json`. The script reads `citations.csv`, so run it after the report, and again after archiving or adding papers. It only moves lines. Pruning treats papers inside and outside the "More papers" block the same.
 7. **One pull request per review.** Put `candidates.csv` and any overrules in the PR description, so the reasoning stays in the history.
 
 ## Schedule
