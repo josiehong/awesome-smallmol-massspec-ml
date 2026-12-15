@@ -206,5 +206,13 @@
   "code_exempt_sections": [
     "Survey/Review papers"
   ],
-  "code_exempt_sections_note": "Sections whose papers go into the README without public code (reviews do not release code)."
+  "code_exempt_sections_note": "Sections whose papers go into the README without public code (reviews do not release code).",
+  "collapse": {
+    "sections": [
+      "Small molecular representation learning"
+    ],
+    "show_at_median_multiple": 3,
+    "always_show": [],
+    "note": "scripts/layout_readme.py shows papers before 2020, papers with at least 3x the same-year median, and always_show matches (title substring or model name); the rest of each group is collapsed. Presentation only: pruning is unchanged."
+  }
 }
