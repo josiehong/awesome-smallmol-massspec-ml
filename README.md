@@ -8,7 +8,13 @@
 > 
 > *from [Wikipedia](https://en.wikipedia.org/wiki/Mass_spectrometry)*
 
-Keep updating the awesome machine-learning papers and codes related to small molecules mass spectrometry. Please notice that awesome lists are curations of the best, not everything. [Contributes](contributing.md) are always welcome! 
+Machine learning papers with code for small-molecule mass spectrometry and chromatography, plus the datasets they use. The list is curated, not complete (see the [selection policy](PRUNING.md)). [Contributions](contributing.md) are welcome.
+
+The field has grown quickly: papers in this list and its [archive](archive/) were cited about 15,000 times in 2026, up from about 1,700 in 2020 ([OpenAlex](https://openalex.org)).
+
+<p align="center">
+  <img src="./pruning/figures/growth.png" width="600">
+</p>
 
 ## Contents
 
@@ -34,7 +40,6 @@ Keep updating the awesome machine-learning papers and codes related to small mol
     * [Chemical formula prediction from mass spectra](#chemical-formula-prediction-from-mass-spectra)
     * [De novo molecular structure elucidation from MS/MS spectra](#de-novo-molecular-structure-elucidation-from-msms-spectra)
 * [Machine learning in small molecules chromatography](#machine-learning-in-small-molecules-chromatography)
-* [Citation statistics](#citation-statistics)
 * [Related awesome lists](#related-awesome-lists)
 
 
@@ -116,7 +121,7 @@ Keep updating the awesome machine-learning papers and codes related to small mol
 
 ### Small molecular representation learning
 
-According to the information embedded in the model, the molecular representation learning models are categorized as point-based (or quantum-based) methods, graph-based methods, and sequence-based methods. Because the number of graph-based methods is huge, they are further divided into self-supervised learning and supervised learning manners. It is worth noting that the difference between point-based (or quantum-based) methods and graph-based methods is if bonds (i.e. edges) are included in the encoding. 
+Models are grouped by what they encode. Point-based (or quantum-based) methods use atoms and their 3D positions; graph-based methods also encode bonds as edges; sequence-based methods read strings such as SMILES. Graph-based methods are split further into self-supervised and supervised learning.
 
 **Point-based (or quantum-based) methods** <a id="point-based-or-quantum-based-methods"></a>
 
@@ -356,23 +361,11 @@ According to the information embedded in the model, the molecular representation
 - [J. Sep. Sci. 2018] Piras, Patrick, et al. [Modeling and predicting chiral stationary phase enantioselectivity: An efficient random forest classifier using an optimally balanced training dataset and an aggregation strategy](https://analyticalsciencejournals.onlinelibrary.wiley.com/doi/full/10.1002/jssc.201701334)
 - [J. Chromatogr. A 2016] Sheridan, Robert, et al. [Toward structure-based predictive tools for the selection of chiral stationary phases for the chromatographic separation of enantiomers](https://www.sciencedirect.com/science/article/pii/S0021967316306732) 
 
-## Citation statistics
-
-Citation counts from [OpenAlex](https://openalex.org) for every paper in this list and in the [archive](archive/). Papers from 2020 on are compared with same-topic papers from the same year once they are 3 years old; datasets and papers before 2020 are always kept. See the [selection policy](PRUNING.md).
-
-**Growth of the field:** citations received each year by these papers.
-
-<img src="./pruning/figures/growth.png" width="600">
-
-**Papers by section:** each dot is a paper, colored by its status under the [selection rule](PRUNING.md).
-
-<img src="./pruning/figures/overview.png" width="700">
-
 ## Related awesome lists
 
-- [Awesome Mass Spectra Libraries](https://github.com/merlin-ms/awesome-mass-spectral-libraries): This repository contains the latest libraries for mass spectral data and related properties. 
-- [Awesome Small Molecule Machine Learning](https://github.com/benb111/awesome-small-molecule-ml): This repository focuses on machine learning topics related to small molecules.
-- [Awesome Cheminformatics](https://github.com/hsiaoyi0504/awesome-cheminformatics): This repository concentrates on computer-based methods in chemistry.
-- [Awesome Python Chemistry](https://github.com/lmmentel/awesome-python-chemistry): This repository is dedicated to Python-based frameworks, libraries, software, and resources in the field of Chemistry.
-- [Awesome DeepBio](https://github.com/gokceneraslan/awesome-deepbio) & [deeplearning-biology](https://github.com/hussius/deeplearning-biology): These repositories focus on deep learning methods in biology.
-- [awesome-pretrain-on-molecules](https://github.com/junxia97/awesome-pretrain-on-molecules)
+- [Awesome Mass Spectra Libraries](https://github.com/merlin-ms/awesome-mass-spectral-libraries): mass spectral libraries and related properties.
+- [Awesome Small Molecule Machine Learning](https://github.com/benb111/awesome-small-molecule-ml): machine learning for small molecules.
+- [Awesome Cheminformatics](https://github.com/hsiaoyi0504/awesome-cheminformatics): computational methods in chemistry.
+- [Awesome Python Chemistry](https://github.com/lmmentel/awesome-python-chemistry): Python frameworks, libraries and resources for chemistry.
+- [Awesome DeepBio](https://github.com/gokceneraslan/awesome-deepbio) & [deeplearning-biology](https://github.com/hussius/deeplearning-biology): deep learning in biology.
+- [awesome-pretrain-on-molecules](https://github.com/junxia97/awesome-pretrain-on-molecules): pre-training on molecules.

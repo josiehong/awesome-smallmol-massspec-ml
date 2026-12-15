@@ -66,6 +66,8 @@ Each run sorts every paper into one of these groups, shown in `pruning/figures/o
 | Dataset (always kept, aqua) | releases a dataset, database, benchmark, library or atlas |
 | Under 3 years (gray) | not judged yet (in the README, or archived awaiting judgment) |
 
+<img src="./pruning/figures/overview.png" width="700">
+
 The script prints the bars for each section and year, warns about README papers below their exit bar, and notes any archived paper that now clears its entry bar. `citations.csv` records each paper's same-year median (`section_median`), the number of papers behind it (`reference_n`), its `entry_bar` and `exit_bar`.
 
 **History.** The first review on 2026-12-14 used an earlier rule (the median of the list's own papers) and archived 9 papers. All 9 passed the field-based rule and were restored the same day.
