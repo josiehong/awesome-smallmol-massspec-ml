@@ -96,6 +96,7 @@ The field has grown quickly: papers in this list and its [archive](archive/) wer
 
 ### Survey/Review papers
 
+- [ChemRxiv 2026] Kretschmer, Fleming, Michael Witting, and Sebastian Böcker. [Retention Time Prediction for Small Molecule Liquid Chromatography: From Direct Prediction to Transferable Models](https://doi.org/10.26434/chemrxiv.15013588/v1)
 - [Annu. Rev. Anal. Chem. 2025] Hong, Yuhui, et al. [Machine Learning in Small-Molecule Mass Spectrometry](https://www.annualreviews.org/content/journals/10.1146/annurev-anchem-071224-082157)
 - [J. Am. Soc. Mass Spectrom. 2024] Nguyen, Julia, et al. [Advancing the Prediction of MS/MS Spectra Using Machine Learning](https://pubs.acs.org/doi/10.1021/jasms.4c00154)  
 - [IJCAI 2023] Xia, Jun, et al. [A Systematic Survey of Chemical Pre-trained Models](https://www.ijcai.org/proceedings/2023/760)
